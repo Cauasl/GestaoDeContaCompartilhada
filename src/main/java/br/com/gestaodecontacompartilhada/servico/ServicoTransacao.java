@@ -6,6 +6,7 @@ import br.com.gestaodecontacompartilhada.database.repositorio.IRepositorioClient
 import br.com.gestaodecontacompartilhada.database.repositorio.IRepositorioTransacao;
 import br.com.gestaodecontacompartilhada.dto.transacao.TransacaoRequestDTO;
 import br.com.gestaodecontacompartilhada.dto.transacao.TransacaoResponseDTO;
+import br.com.gestaodecontacompartilhada.handler.execoes.ExcecaoRegistroNaoEncontrado;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -19,7 +20,7 @@ public class ServicoTransacao {
     private final IRepositorioCliente repositorioCliente;
 
     private ClienteModelo buscarClientePorId(Integer id) {
-        return repositorioCliente.findById(id).orElseThrow(() -> new RuntimeException("Cliente não encontrado"));
+        return repositorioCliente.findById(id).orElseThrow(() -> new ExcecaoRegistroNaoEncontrado("Cliente não encontrado"));
     }
 
     public List<TransacaoResponseDTO> pegarTodosTransacoes() {
@@ -70,7 +71,7 @@ public class ServicoTransacao {
     }
 
     public TransacaoResponseDTO alterarTransacao(Integer id, TransacaoRequestDTO transacaoRequestDTO) {
-        TransacaoModelo transacao = repositorioTransacao.findById(id).orElseThrow(() -> new RuntimeException("Transação não encontrada"));
+        TransacaoModelo transacao = repositorioTransacao.findById(id).orElseThrow(() -> new ExcecaoRegistroNaoEncontrado("Transação não encontrada"));
 
         transacao.setValor(transacaoRequestDTO.valor() == null ? transacao.getValor() : transacaoRequestDTO.valor());
         transacao.setDescricao(transacaoRequestDTO.descricao() == null ? transacao.getDescricao() : transacaoRequestDTO.descricao());
