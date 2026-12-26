@@ -1,0 +1,62 @@
+package br.com.gestaodecontacompartilhada.controle;
+
+import br.com.gestaodecontacompartilhada.dto.transacao.TransacaoRequestDTO;
+import br.com.gestaodecontacompartilhada.dto.transacao.TransacaoResponseDTO;
+import br.com.gestaodecontacompartilhada.servico.ServicoTransacao;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/v1/transacoes")
+@RequiredArgsConstructor
+public class ControleTransacoes {
+    private final ServicoTransacao servicoTransacao;
+
+    //END-POINTS DE CRIAÇÃO
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public TransacaoResponseDTO novaTransacao(@Valid @RequestBody TransacaoRequestDTO transacaoRequestDTO) {
+        return servicoTransacao.novaTransacao(transacaoRequestDTO);
+    }
+
+    //END-POINT DE ALTERAÇÃO
+    @PutMapping("/{id}")
+    @ResponseStatus(HttpStatus.OK)
+    public TransacaoResponseDTO alterarTransacao(@PathVariable Integer id, @RequestBody TransacaoRequestDTO transacaoRequestDTO) {
+        return servicoTransacao.alterarTransacao(id, transacaoRequestDTO);
+    }
+
+    //END-POINT DE EXCLUSÃO
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void excluirTransacao(@PathVariable @Valid @Positive Integer id) {
+        servicoTransacao.deletarTransacao(id);
+    }
+
+    //END-POINTS DE BUSCA
+    @GetMapping
+    @ResponseStatus(HttpStatus.OK)
+    public List<TransacaoResponseDTO> pegarTodosTransacoes() {
+        return servicoTransacao.pegarTodosTransacoes();
+    }
+
+    @GetMapping("/{id}")
+    @ResponseStatus(HttpStatus.OK)
+    public List<TransacaoResponseDTO> pegarTodasTransacoesPorCliente(@PathVariable @Valid @Positive Integer id) {
+        return servicoTransacao.pegarTodosTransacoesPorCliente(id);
+    }
+
+}

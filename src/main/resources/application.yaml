@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: GestaoDeContaCompartilhada
+
+  datasource:
+    url: jdbc:postgresql://${IPSERVIDOR}:5432/controleva
+    username: ${USUARIO}
+    password: ${SENHA}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
