@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-BR" data-offline>
+  <head>
+    <!-- figma:head-start -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Extratos</title>
+    <link rel="stylesheet" href="./extratos.css" />
+    <script defer src="./extratos.js"></script>
+    <!-- figma:head-end -->
+  </head>
+  <body>
+    <!-- figma:body-start -->
+    <main id="root" class="page">
+      <header class="topbar">
+        <button class="icon-button" id="open-clients" type="button" aria-label="Abrir menu de clientes" data-icon="menu"></button>
+        <button id="download" class="download" type="button" hidden>Baixar arquivos</button>
+      </header>
+      <section class="summary" aria-label="Resumo financeiro">
+        <div><p class="balance" id="balance">R$ 0,00</p><p class="summary-label">Saldo</p></div>
+        <div><p class="total" id="total">R$ 0,00</p><p class="summary-label">Total</p></div>
+      </section>
+      <section class="history" aria-labelledby="history-title">
+        <h1 id="history-title">Extratos</h1>
+        <div id="load-error" class="error" hidden>
+          <p role="alert">Não foi possível atualizar os dados.</p>
+          <button class="text-button" id="retry" type="button">Tentar novamente</button>
+        </div>
+        <p id="empty" class="empty" hidden>Nenhum extrato registrado.</p>
+        <ul id="transactions" class="transactions"></ul>
+      </section>
+      <footer class="actions">
+        <button id="add" class="primary" type="button"><span data-icon="add"></span>Adicionar extrato</button>
+      </footer>
+    </main>
+
+    <template id="transaction-template">
+      <li class="transaction">
+        <p class="transaction-value"></p>
+        <p class="transaction-description"></p>
+        <button class="icon-button" type="button" data-icon="edit"></button>
+      </li>
+    </template>
+
+    <dialog id="clients" class="drawer" aria-labelledby="clients-title">
+      <section class="drawer-panel">
+        <header>
+          <button class="icon-button" type="button" aria-label="Voltar" data-close data-icon="back"></button>
+          <h2 id="clients-title" tabindex="-1">Clientes</h2>
+        </header>
+        <ul id="client-list"></ul>
+      </section>
+    </dialog>
+
+    <dialog id="editor" class="sheet" aria-labelledby="editor-title">
+      <section class="sheet-panel">
+        <header>
+          <h2 id="editor-title" tabindex="-1">Adicionar extrato</h2>
+          <button class="icon-button" type="button" aria-label="Fechar" data-close data-icon="close"></button>
+        </header>
+        <form id="transaction-form" novalidate>
+          <fieldset id="form-controls">
+            <div class="fields">
+              <div class="type" role="radiogroup" aria-label="Tipo de valor">
+                <label><input id="type-out" type="radio" name="type" checked /> Negativo (−)</label>
+                <label><input id="type-in" type="radio" name="type" /> Positivo (+)</label>
+              </div>
+              <label class="amount-box" for="amount">
+                <span>Valor</span>
+                <input id="amount" type="text" inputmode="numeric" autocomplete="off" value="R$ 0,00" />
+              </label>
+              <input id="description" type="text" aria-label="Descrição" placeholder="Descrição" autocomplete="off" maxlength="120" />
+              <div id="suggestions" class="suggestions">
+                <p>Sugestões de descrição</p>
+                <div>
+                  <button type="button" aria-pressed="false">Mercado</button>
+                  <button type="button" aria-pressed="false">Farmácia</button>
+                </div>
+                <div>
+                  <button type="button" aria-pressed="false">Compras do mês</button>
+                  <button type="button" aria-pressed="false">Café</button>
+                </div>
+              </div>
+            </div>
+            <p id="form-message" class="error" role="alert" hidden></p>
+            <button id="submit" class="primary" type="submit">Concluir</button>
+            <button id="delete" class="delete-button" type="button" hidden>Excluir extrato</button>
+            <section id="confirm-delete" class="confirmation" hidden>
+              <p>Deseja excluir este extrato?</p>
+              <div>
+                <button id="cancel-delete" type="button">Cancelar</button>
+                <button id="accept-delete" type="button">Confirmar exclusão</button>
+              </div>
+            </section>
+          </fieldset>
+        </form>
+        <section id="result" class="result" hidden>
+          <p id="result-message" role="status"></p>
+          <button class="primary" type="button" data-close>Voltar aos extratos</button>
+        </section>
+      </section>
+    </dialog>
+    <dialog id="export-dialog" class="sheet" aria-labelledby="export-title">
+      <section class="sheet-panel">
+        <header>
+          <h2 id="export-title" tabindex="-1">Baixar arquivos</h2>
+          <button class="icon-button" type="button" aria-label="Fechar" data-close data-icon="close"></button>
+        </header>
+        <div class="export-options">
+          <p id="export-status" role="status">Preparando os arquivos…</p>
+          <a id="save-zip" class="primary" download="extratos.zip" hidden>Salvar ZIP</a>
+          <button id="copy-html" class="text-button" type="button" hidden>Copiar versão em um arquivo HTML</button>
+          <div id="copy-fallback" hidden>
+            <label for="export-source">Copie o código abaixo para um editor de texto e salve como <strong>extratos.html</strong>.</label>
+            <textarea id="export-source" rows="6" readonly></textarea>
+          </div>
+          <button id="retry-export" class="text-button" type="button" hidden>Tentar novamente</button>
+        </div>
+      </section>
+    </dialog>
+    <!-- figma:body-end -->
+  </body>
+</html>
