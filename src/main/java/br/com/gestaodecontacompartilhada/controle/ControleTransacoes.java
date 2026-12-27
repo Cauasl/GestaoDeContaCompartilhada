@@ -54,7 +54,7 @@ public class ControleTransacoes {
         return servicoTransacao.listarTodasTransacoes();
     }
 
-    @GetMapping("/clinte/{id}")
+    @GetMapping("/cliente/{id}")
     @ResponseStatus(HttpStatus.OK)
     public List<TransacaoResponseDTO> listarTransacoesPorCliente(@PathVariable @Valid @Positive Integer id) {
         return servicoTransacao.listarTransacoesPorCliente(id);
