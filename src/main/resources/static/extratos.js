@@ -11,7 +11,7 @@ const CAMPOS = {
   transacaoClienteId: "idCliente", // TransacaoRequestDTO
 };
 
-let clienteAtual = null;
+let clienteAtual = Number(localStorage.getItem("clienteAtual")) || null;
 
 async function api(caminho, metodo = "GET", corpo) {
   const resposta = await fetch(`/v1${caminho}`, {
@@ -153,6 +153,7 @@ function iniciarExtratos() {
       botao.append(nome, saldo);
       botao.addEventListener("click", () => {
         clienteAtual = cliente.id;
+        localStorage.setItem("clienteAtual", cliente.id);
         clientes.close();
         void atualizarTela();
       });
