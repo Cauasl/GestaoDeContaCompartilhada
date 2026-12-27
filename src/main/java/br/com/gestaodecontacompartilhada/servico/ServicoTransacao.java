@@ -4,12 +4,14 @@ import br.com.gestaodecontacompartilhada.database.modelo.ClienteModelo;
 import br.com.gestaodecontacompartilhada.database.modelo.TransacaoModelo;
 import br.com.gestaodecontacompartilhada.database.repositorio.IRepositorioCliente;
 import br.com.gestaodecontacompartilhada.database.repositorio.IRepositorioTransacao;
+import br.com.gestaodecontacompartilhada.dto.cliente.ClienteResponseDTO;
 import br.com.gestaodecontacompartilhada.dto.transacao.TransacaoRequestDTO;
 import br.com.gestaodecontacompartilhada.dto.transacao.TransacaoResponseDTO;
 import br.com.gestaodecontacompartilhada.handler.execoes.ExcecaoRegistroNaoEncontrado;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -83,6 +85,18 @@ public class ServicoTransacao {
                 transacao.getValor(),
                 transacao.getDescricao(),
                 transacao.getDataCriacao());
+    }
+
+    public ClienteResponseDTO pegarSaldoCliente(Integer id) {
+        ClienteModelo cliente = buscarClientePorId(id);
+        return new ClienteResponseDTO(
+                cliente.getId(),
+                repositorioTransacao.pegarSaldoCliente(cliente.getId())
+        );
+    }
+
+    public BigDecimal pegarSaldoConta() {
+        return repositorioTransacao.pegarSaldoConta();
     }
 
     public void deletarTransacao(Integer id) {

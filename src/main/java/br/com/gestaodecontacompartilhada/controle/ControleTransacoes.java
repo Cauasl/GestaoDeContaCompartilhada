@@ -1,5 +1,6 @@
 package br.com.gestaodecontacompartilhada.controle;
 
+import br.com.gestaodecontacompartilhada.dto.cliente.ClienteResponseDTO;
 import br.com.gestaodecontacompartilhada.dto.transacao.TransacaoRequestDTO;
 import br.com.gestaodecontacompartilhada.dto.transacao.TransacaoResponseDTO;
 import br.com.gestaodecontacompartilhada.servico.ServicoTransacao;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -57,6 +59,18 @@ public class ControleTransacoes {
     @ResponseStatus(HttpStatus.OK)
     public List<TransacaoResponseDTO> pegarTodasTransacoesPorCliente(@PathVariable @Valid @Positive Integer id) {
         return servicoTransacao.pegarTodosTransacoesPorCliente(id);
+    }
+
+    @GetMapping("/cliente/{id}/saldo")
+    @ResponseStatus(HttpStatus.OK)
+    public ClienteResponseDTO pegarSaldoPorCliente(@PathVariable @Valid @Positive Integer id) {
+        return servicoTransacao.pegarSaldoCliente(id);
+    }
+
+    @GetMapping("/saldoconta")
+    @ResponseStatus(HttpStatus.OK)
+    public BigDecimal pegarSaldoConta() {
+        return servicoTransacao.pegarSaldoConta();
     }
 
 }
