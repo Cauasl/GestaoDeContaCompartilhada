@@ -1,4 +1,4 @@
-package br.com.gestaodecontacompartilhada.handler.execoes;
+package br.com.gestaodecontacompartilhada.handler.excecoes;
 
 public class ExcecaoRegistroNaoEncontrado extends RuntimeException {
     public ExcecaoRegistroNaoEncontrado() {

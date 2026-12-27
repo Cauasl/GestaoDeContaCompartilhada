@@ -1,6 +1,6 @@
 package br.com.gestaodecontacompartilhada.handler;
 
-import br.com.gestaodecontacompartilhada.handler.execoes.ExcecaoRegistroNaoEncontrado;
+import br.com.gestaodecontacompartilhada.handler.excecoes.ExcecaoRegistroNaoEncontrado;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;

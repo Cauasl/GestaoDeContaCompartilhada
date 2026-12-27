@@ -1,6 +1,5 @@
 package br.com.gestaodecontacompartilhada.controle;
 
-import br.com.gestaodecontacompartilhada.dto.cliente.ClienteResponseDTO;
 import br.com.gestaodecontacompartilhada.dto.transacao.TransacaoRequestDTO;
 import br.com.gestaodecontacompartilhada.dto.transacao.TransacaoResponseDTO;
 import br.com.gestaodecontacompartilhada.servico.ServicoTransacao;
@@ -52,19 +51,13 @@ public class ControleTransacoes {
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
     public List<TransacaoResponseDTO> pegarTodosTransacoes() {
-        return servicoTransacao.pegarTodosTransacoes();
+        return servicoTransacao.listarTodasTransacoes();
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/clinte/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public List<TransacaoResponseDTO> pegarTodasTransacoesPorCliente(@PathVariable @Valid @Positive Integer id) {
-        return servicoTransacao.pegarTodosTransacoesPorCliente(id);
-    }
-
-    @GetMapping("/cliente/{id}/saldo")
-    @ResponseStatus(HttpStatus.OK)
-    public ClienteResponseDTO pegarSaldoPorCliente(@PathVariable @Valid @Positive Integer id) {
-        return servicoTransacao.pegarSaldoCliente(id);
+    public List<TransacaoResponseDTO> listarTransacoesPorCliente(@PathVariable @Valid @Positive Integer id) {
+        return servicoTransacao.listarTransacoesPorCliente(id);
     }
 
     @GetMapping("/saldoconta")

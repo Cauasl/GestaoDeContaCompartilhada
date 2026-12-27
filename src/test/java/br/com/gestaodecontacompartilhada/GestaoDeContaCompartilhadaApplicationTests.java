@@ -1,4 +1,4 @@
-package br.com.controleva;
+package br.com.gestaodecontacompartilhada;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
