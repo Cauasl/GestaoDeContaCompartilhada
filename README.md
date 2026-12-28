@@ -1,4 +1,3 @@
-Criação do readme
 # Gestão de Conta Compartilhada
 
 Criei este projeto para resolver um problema do dia a dia: dividir uma mesma conta com outra pessoa e conseguir acompanhar melhor quanto pertence a cada um, sem perder a visão do saldo total que temos em conjunto.
