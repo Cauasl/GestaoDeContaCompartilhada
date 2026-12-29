@@ -87,7 +87,6 @@ function iniciarExtratos() {
   const el = (id) => document.getElementById(id);
   const editor = el("editor");
   const clientes = el("clients");
-  const exportDialog = el("export-dialog");
   const form = el("transaction-form");
   const valor = el("amount");
   const descricao = el("description");
@@ -265,7 +264,7 @@ function iniciarExtratos() {
   }
 
   document.querySelectorAll("[data-icon]").forEach(renderIcon);
-  for (const dialog of [editor, clientes, exportDialog]) {
+  for (const dialog of [editor, clientes]) {
     dialog.querySelectorAll("[data-close]").forEach((button) => {
       button.addEventListener("click", () => { if (!ocupado) dialog.close(); });
     });
@@ -280,52 +279,6 @@ function iniciarExtratos() {
     });
   }
 
-  async function prepararExportacao() {
-    const status = el("export-status");
-    const salvar = el("save-zip");
-    const copiar = el("copy-html");
-    const tentar = el("retry-export");
-    tentar.hidden = true;
-    try {
-      if (!pacote) {
-        status.textContent = "Preparando os arquivos…";
-        const resposta = await fetch("./extratos-arquivos.txt");
-        if (!resposta.ok) throw new Error("Exportação indisponível.");
-        const dados = await resposta.json();
-        if (typeof dados.html !== "string") throw new Error("Exportação inválida.");
-        zipUrl = URL.createObjectURL(arquivoZip(dados.zip));
-        pacote = dados;
-      }
-      salvar.href = zipUrl;
-      salvar.hidden = false;
-      copiar.hidden = false;
-      status.textContent = "Salve o ZIP. Se a prévia bloquear o download, copie a versão em HTML.";
-    } catch {
-      status.textContent = "Não foi possível carregar os arquivos. Atualize a prévia ou tente novamente.";
-      tentar.hidden = false;
-    }
-  }
-
-  el("download").hidden = window.location.protocol === "file:" || document.documentElement.hasAttribute("data-offline");
-  el("download").addEventListener("click", (event) => {
-    el("copy-fallback").hidden = true;
-    abrirDialogo(exportDialog, event.currentTarget, el("export-title"));
-    void prepararExportacao();
-  });
-  el("retry-export").addEventListener("click", prepararExportacao);
-  el("copy-html").addEventListener("click", async () => {
-    if (!pacote) return;
-    try {
-      await navigator.clipboard.writeText(pacote.html);
-      el("export-status").textContent = "Código copiado. Cole em um editor de texto e salve como extratos.html.";
-    } catch {
-      el("copy-fallback").hidden = false;
-      const codigo = el("export-source");
-      codigo.value = pacote.html;
-      codigo.focus();
-      codigo.select();
-    }
-  });
   el("open-clients").addEventListener("click", (event) => abrirDialogo(clientes, event.currentTarget, el("clients-title")));
   el("add").addEventListener("click", (event) => abrirForm(null, event.currentTarget));
   el("retry").addEventListener("click", atualizarTela);
