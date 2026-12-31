@@ -11,6 +11,23 @@ const CAMPOS = {
   transacaoClienteId: "idCliente", // TransacaoRequestDTO
 };
 
+function aplicarTema(tema) {
+  document.documentElement.dataset.theme = tema;
+  document.getElementById("theme").textContent = tema === "dark" ? "Modo claro" : "Modo escuro";
+}
+
+aplicarTema(localStorage.getItem("tema") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+document.getElementById("theme").addEventListener("click", () => {
+  const tema = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  localStorage.setItem("tema", tema);
+  aplicarTema(tema);
+});
+
+function nomeDoDia(data) {
+  if (!data) return "Sem data";
+  return new Date(data).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
+}
+
 let clienteAtual = Number(localStorage.getItem("clienteAtual")) || null;
 
 async function api(caminho, metodo = "GET", corpo) {
@@ -52,6 +69,7 @@ async function buscarTransacoes(clienteId) {
     id: item[CAMPOS.transacaoId],
     amountInCents: paraCentavos(item[CAMPOS.valor]),
     description: item[CAMPOS.descricao],
+    date: item.dataCriacao,
   }));
 }
 
@@ -124,7 +142,9 @@ function iniciarExtratos() {
   }
 
   function renderExtratos(itens) {
-    const linhas = itens.map((extrato) => {
+    const ordenados = [...itens].sort((a, b) => String(b.date ?? "").localeCompare(String(a.date ?? "")));
+    let diaAnterior;
+    const linhas = ordenados.flatMap((extrato) => {
       const linha = el("transaction-template").content.firstElementChild.cloneNode(true);
       linha.querySelector(".transaction-value").textContent = (extrato.amountInCents > 0 ? "+" : "") + reais(extrato.amountInCents);
       linha.querySelector(".transaction-value").classList.toggle("positive", extrato.amountInCents > 0);
@@ -133,7 +153,13 @@ function iniciarExtratos() {
       renderIcon(editar);
       editar.setAttribute("aria-label", `Editar extrato: ${extrato.description}`);
       editar.addEventListener("click", () => abrirForm(extrato, editar));
-      return linha;
+      const dia = nomeDoDia(extrato.date);
+      if (dia === diaAnterior) return [linha];
+      diaAnterior = dia;
+      const titulo = document.createElement("li");
+      titulo.className = "day";
+      titulo.textContent = dia;
+      return [titulo, linha];
     });
     el("transactions").replaceChildren(...linhas);
     el("empty").hidden = itens.length > 0;
