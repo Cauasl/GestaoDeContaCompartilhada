@@ -7,7 +7,7 @@ import br.com.gestaodecontacompartilhada.database.repositorio.IRepositorioTransa
 import br.com.gestaodecontacompartilhada.dto.cliente.ClienteSaldoResponseDTO;
 import br.com.gestaodecontacompartilhada.dto.transacao.TransacaoRequestDTO;
 import br.com.gestaodecontacompartilhada.dto.transacao.TransacaoResponseDTO;
-import br.com.gestaodecontacompartilhada.handler.excecoes.ExcecaoFormatacaoDataInvalida;
+import br.com.gestaodecontacompartilhada.handler.excecoes.ExcecaoDataInvalida;
 import br.com.gestaodecontacompartilhada.handler.excecoes.ExcecaoRegistroNaoEncontrado;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -15,7 +15,6 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
@@ -59,24 +58,29 @@ public class ServicoTransacao {
         return repositorioTransacao.pegarSaldoConta();
     }
 
-    public List<TransacaoResponseDTO> listarTransacoesClientePorData(Integer id, String dataInicial, String dataFinal) {
+    public List<TransacaoResponseDTO> listarTransacoesClientePorData(Integer id, LocalDate dataInicial, LocalDate dataFinal) {
         if(!repositorioCliente.existsById(id)) throw new ExcecaoRegistroNaoEncontrado();
 
         try {
-            DateTimeFormatter formatado = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-            LocalDateTime conversaoDataInicial = LocalDate.parse(dataInicial, formatado).atStartOfDay();
+            LocalDateTime conversaoDataInicial = dataInicial.atStartOfDay();
             LocalDateTime conversaoDataFinal;
             if(dataFinal == null) {
-                conversaoDataFinal = LocalDate.parse(dataInicial, formatado).atStartOfDay().plusDays(1);
+                conversaoDataFinal = dataInicial.atStartOfDay().plusDays(1);
             }else {
-                conversaoDataFinal = LocalDate.parse(dataFinal, formatado).atStartOfDay();
+                if(dataFinal.isBefore(dataInicial)) throw new ExcecaoDataInvalida("Data final não pode ser anterior a data inicial");
+                if(dataInicial.isEqual(dataFinal)) {
+                    conversaoDataFinal = dataFinal.atStartOfDay().plusDays(1);
+                }else {
+                    conversaoDataFinal = dataFinal.atStartOfDay();
+                }
             }
 
             return TransacaoResponseDTO.modelParaDTO(
                     repositorioTransacao.listarTransacoesClientePorData(id, conversaoDataInicial, conversaoDataFinal)
             );
+
         }catch (DateTimeParseException e) {
-            throw new ExcecaoFormatacaoDataInvalida();
+            throw new ExcecaoDataInvalida();
         }
     }
 

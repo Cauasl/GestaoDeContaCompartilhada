@@ -1,6 +1,6 @@
 package br.com.gestaodecontacompartilhada.handler;
 
-import br.com.gestaodecontacompartilhada.handler.excecoes.ExcecaoFormatacaoDataInvalida;
+import br.com.gestaodecontacompartilhada.handler.excecoes.ExcecaoDataInvalida;
 import br.com.gestaodecontacompartilhada.handler.excecoes.ExcecaoRegistroNaoEncontrado;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,8 +15,8 @@ public class ControleExcecoesGlobais {
         return new ResponseEntity<>(new ErrorResponse(e.getMessage(), HttpStatus.NOT_FOUND), HttpStatus.NOT_FOUND);
     }
 
-    @ExceptionHandler(ExcecaoFormatacaoDataInvalida.class)
-    public ResponseEntity<ErrorResponse> handlerFormatacaoDataInvalida(ExcecaoFormatacaoDataInvalida e) {
+    @ExceptionHandler(ExcecaoDataInvalida.class)
+    public ResponseEntity<ErrorResponse> handlerFormatacaoDataInvalida(ExcecaoDataInvalida e) {
         return new ResponseEntity<>(new ErrorResponse(e.getMessage(), HttpStatus.BAD_REQUEST), HttpStatus.BAD_REQUEST);
     }
 }
