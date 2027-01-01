@@ -2,7 +2,6 @@ package br.com.gestaodecontacompartilhada.servico;
 
 import br.com.gestaodecontacompartilhada.database.modelo.ClienteModelo;
 import br.com.gestaodecontacompartilhada.database.modelo.TransacaoModelo;
-import br.com.gestaodecontacompartilhada.database.repositorio.IRepositorioCliente;
 import br.com.gestaodecontacompartilhada.database.repositorio.IRepositorioTransacao;
 import br.com.gestaodecontacompartilhada.dto.cliente.ClienteSaldoResponseDTO;
 import br.com.gestaodecontacompartilhada.dto.transacao.TransacaoRequestDTO;
@@ -15,8 +14,6 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -31,7 +28,7 @@ public class ServicoTransacao {
     }
 
     public List<TransacaoResponseDTO> listarTransacoesPorCliente(Integer id) {
-        if(!servicoCliente.existeClientePorId(id)) throw new ExcecaoRegistroNaoEncontrado();
+        if(!servicoCliente.existeClientePorId(id)) throw new ExcecaoRegistroNaoEncontrado("Cliente não encontrado");
         return TransacaoResponseDTO.modelParaDTO(repositorioTransacao.findByClienteId(id));
     }
 
@@ -48,29 +45,20 @@ public class ServicoTransacao {
     }
 
     public List<TransacaoResponseDTO> listarTransacoesClientePorData(Integer id, LocalDate dataInicial, LocalDate dataFinal) {
-        if(!servicoCliente.existeClientePorId(id)) throw new ExcecaoRegistroNaoEncontrado();
+        if(!servicoCliente.existeClientePorId(id)) throw new ExcecaoRegistroNaoEncontrado("Cliente não encontrado");
 
-        try {
-            LocalDateTime conversaoDataInicial = dataInicial.atStartOfDay();
-            LocalDateTime conversaoDataFinal;
-            if(dataFinal == null) {
-                conversaoDataFinal = dataInicial.atStartOfDay().plusDays(1);
-            }else {
-                if(dataFinal.isBefore(dataInicial)) throw new ExcecaoDataInvalida("Data final não pode ser anterior a data inicial");
-                if(dataInicial.isEqual(dataFinal)) {
-                    conversaoDataFinal = dataFinal.atStartOfDay().plusDays(1);
-                }else {
-                    conversaoDataFinal = dataFinal.atStartOfDay();
-                }
-            }
-
-            return TransacaoResponseDTO.modelParaDTO(
-                    repositorioTransacao.listarTransacoesClientePorData(id, conversaoDataInicial, conversaoDataFinal)
-            );
-
-        }catch (DateTimeParseException e) {
-            throw new ExcecaoDataInvalida();
+        LocalDateTime conversaoDataInicial = dataInicial.atStartOfDay();
+        LocalDateTime conversaoDataFinal;
+        if(dataFinal == null) {
+            conversaoDataFinal = dataInicial.atStartOfDay().plusDays(1);
+        }else {
+            if(dataFinal.isBefore(dataInicial)) throw new ExcecaoDataInvalida("Data final não pode ser anterior a data inicial");
+            conversaoDataFinal = dataFinal.atStartOfDay().plusDays(1);
         }
+
+        return TransacaoResponseDTO.modelParaDTO(
+                repositorioTransacao.listarTransacoesClientePorData(id, conversaoDataInicial, conversaoDataFinal)
+        );
     }
 
     //CRIAR
