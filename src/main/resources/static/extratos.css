@@ -125,3 +125,19 @@ dialog h2:focus { outline: none; }
 :root[data-theme="dark"] [data-icon] img { filter: invert(1); }
 #theme { min-height: 44px; margin-left: auto; padding-inline: 14px; border-radius: 14px; background: var(--control); font-size: 14px; }
 .day { grid-column: 1 / -1; color: var(--muted); font-size: 13px; font-weight: 700; }
+.history-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#open-filter.active { background: var(--action); }
+.month-year { display: flex; justify-content: space-between; padding-block: 20px 12px; }
+.month-year select { min-height: 44px; border: 0; background: var(--bg); color: var(--ink); font: inherit; font-size: 20px; }
+.calendar { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 4px; text-align: center; }
+.weekdays { padding-block: 8px; font-weight: 700; }
+.calendar button { height: 44px; padding: 0; background: transparent; }
+.calendar button:disabled { opacity: .35; cursor: default; }
+.calendar button.range { background: var(--control); }
+.calendar button.edge { background: radial-gradient(circle closest-side, var(--ink) 96%, transparent); color: var(--bg); }
+.calendar button.edge.start { background-color: var(--control); border-radius: 22px 0 0 22px; }
+.calendar button.edge.end { background-color: var(--control); border-radius: 0 22px 22px 0; }
+.selected { display: grid; gap: 4px; margin-block: 16px; padding: 14px 16px; border-radius: 16px; background: var(--control); font-size: 14px; }
+.period-actions { display: flex; gap: 12px; }
+.period-actions button { flex: 1; min-height: 54px; border-radius: 14px; font-weight: 700; }
+#period-clear { border: 1px solid var(--balance); background: transparent; }

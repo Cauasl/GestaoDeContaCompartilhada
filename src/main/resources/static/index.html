@@ -22,7 +22,12 @@
         <div><p class="total" id="total">R$ 0,00</p><p class="summary-label">Total</p></div>
       </section>
       <section class="history" aria-labelledby="history-title">
-        <h1 id="history-title">Extratos</h1>
+        <div class="history-head">
+          <h1 id="history-title">Extratos</h1>
+          <button class="icon-button" id="open-filter" type="button" aria-label="Filtrar por período">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+          </button>
+        </div>
         <div id="load-error" class="error" hidden>
           <p role="alert">Não foi possível atualizar os dados.</p>
           <button class="text-button" id="retry" type="button">Tentar novamente</button>
@@ -99,6 +104,25 @@
           <p id="result-message" role="status"></p>
           <button class="primary" type="button" data-close>Voltar aos extratos</button>
         </section>
+      </section>
+    </dialog>
+    <dialog id="period" class="sheet" aria-labelledby="period-title">
+      <section class="sheet-panel">
+        <header>
+          <h2 id="period-title" tabindex="-1">Selecionar período</h2>
+          <button class="icon-button" id="period-close" type="button" aria-label="Fechar">✕</button>
+        </header>
+        <div class="month-year">
+          <select id="month" aria-label="Mês"></select>
+          <select id="year" aria-label="Ano"></select>
+        </div>
+        <div class="calendar weekdays" aria-hidden="true"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>
+        <div class="calendar" id="days"></div>
+        <div class="selected"><strong>Período selecionado</strong><span id="period-text"></span></div>
+        <div class="period-actions">
+          <button id="period-clear" type="button">Limpar</button>
+          <button id="period-apply" class="primary" type="button">Aplicar</button>
+        </div>
       </section>
     </dialog>
     <!-- figma:body-end -->

@@ -28,6 +28,8 @@ function nomeDoDia(data) {
   return new Date(data).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
 }
 
+let filtro = { inicio: null, fim: null };
+
 let clienteAtual = Number(localStorage.getItem("clienteAtual")) || null;
 
 async function api(caminho, metodo = "GET", corpo) {
@@ -64,7 +66,10 @@ async function buscarClientes() {
 }
 
 async function buscarTransacoes(clienteId) {
-  const itens = await api(`/transacoes/cliente/${clienteId}`);
+  const { inicio, fim } = filtro;
+  let caminho = `/transacoes/cliente/${clienteId}`;
+  if (inicio) caminho += `/filtro?dataInicial=${inicio}${fim ? `&dataFinal=${fim}` : ""}`;
+  const itens = await api(caminho);
   return itens.map((item) => ({
     id: item[CAMPOS.transacaoId],
     amountInCents: paraCentavos(item[CAMPOS.valor]),
@@ -188,6 +193,83 @@ function iniciarExtratos() {
     el("client-list").replaceChildren(...linhas);
   }
 
+  // Calendário do filtro
+  const periodo = el("period");
+  const doisDigitos = (n) => String(n).padStart(2, "0");
+  const dataBr = (iso) => iso.split("-").reverse().join("/");
+  const hoje = new Date();
+  const hojeIso = `${hoje.getFullYear()}-${doisDigitos(hoje.getMonth() + 1)}-${doisDigitos(hoje.getDate())}`;
+  let selecao = { ...filtro };
+
+  for (let m = 0; m < 12; m++) {
+    const nome = new Date(2000, m, 1).toLocaleDateString("pt-BR", { month: "long" });
+    el("month").add(new Option(nome[0].toUpperCase() + nome.slice(1), m));
+  }
+  for (let ano = hoje.getFullYear(); ano >= hoje.getFullYear() - 5; ano--) el("year").add(new Option(ano, ano));
+
+  function renderCalendario() {
+    const ano = Number(el("year").value);
+    const mes = Number(el("month").value);
+    const { inicio, fim } = selecao;
+    const vazios = Array.from({ length: new Date(ano, mes, 1).getDay() }, () => document.createElement("span"));
+    const total = new Date(ano, mes + 1, 0).getDate();
+    const dias = Array.from({ length: total }, (_, i) => {
+      const iso = `${ano}-${doisDigitos(mes + 1)}-${doisDigitos(i + 1)}`;
+      const botao = document.createElement("button");
+      botao.type = "button";
+      botao.textContent = i + 1;
+      botao.dataset.date = iso;
+      botao.disabled = iso > hojeIso;
+      const ponta = iso === inicio || iso === fim;
+      botao.classList.toggle("edge", ponta);
+      botao.classList.toggle("start", iso === inicio && fim !== null);
+      botao.classList.toggle("end", iso === fim);
+      botao.classList.toggle("range", !ponta && fim !== null && iso > inicio && iso < fim);
+      botao.setAttribute("aria-pressed", String(ponta));
+      botao.addEventListener("click", () => escolherDia(iso));
+      return botao;
+    });
+    el("days").replaceChildren(...vazios, ...dias);
+    el("period-text").textContent = !inicio ? "Nenhum" : fim ? `${dataBr(inicio)} até ${dataBr(fim)}` : dataBr(inicio);
+  }
+
+  // 1º toque: um dia. 2º toque em outro dia: período. 3º toque: recomeça.
+  function escolherDia(iso) {
+    const { inicio, fim } = selecao;
+    if (!inicio || fim) selecao = { inicio: iso, fim: null };
+    else if (iso !== inicio) selecao = iso > inicio ? { inicio, fim: iso } : { inicio: iso, fim: inicio };
+    renderCalendario();
+    el("days").querySelector(`[data-date="${iso}"]`).focus();
+  }
+
+  function aplicarFiltro() {
+    filtro = { ...selecao };
+    el("open-filter").classList.toggle("active", filtro.inicio !== null);
+    void atualizarTela();
+  }
+
+  el("open-filter").addEventListener("click", () => {
+    selecao = { ...filtro };
+    const base = filtro.inicio ?? hojeIso;
+    el("year").value = Number(base.slice(0, 4));
+    el("month").value = Number(base.slice(5, 7)) - 1;
+    renderCalendario();
+    abrirDialogo(periodo, el("open-filter"), el("period-title"));
+  });
+  el("month").addEventListener("change", renderCalendario);
+  el("year").addEventListener("change", renderCalendario);
+  el("period-close").addEventListener("click", () => periodo.close());
+  periodo.addEventListener("click", (event) => { if (event.target === periodo) periodo.close(); });
+  el("period-clear").addEventListener("click", () => {
+    selecao = { inicio: null, fim: null };
+    renderCalendario();
+    aplicarFiltro();
+  });
+  el("period-apply").addEventListener("click", () => {
+    aplicarFiltro();
+    periodo.close();
+  });
+
   async function atualizarTela() {
     try {
       const [lista, saldoConta] = await Promise.all([buscarClientes(), api("/transacoes/saldoconta")]);
@@ -195,6 +277,7 @@ function iniciarExtratos() {
       clienteAtual = cliente?.id ?? null;
       renderClientes(lista);
       renderExtratos(cliente ? await buscarTransacoes(cliente.id) : []);
+      el("empty").textContent = filtro.inicio ? "Nenhum extrato nesse período." : "Nenhum extrato registrado.";
       el("history-title").textContent = cliente ? `Extratos de ${cliente.nome}` : "Extratos";
       el("balance").textContent = reais(cliente?.saldoInCents ?? 0);
       el("total").textContent = reais(paraCentavos(saldoConta));
