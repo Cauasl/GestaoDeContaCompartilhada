@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -58,6 +59,15 @@ public class ControleTransacoes {
     @ResponseStatus(HttpStatus.OK)
     public List<TransacaoResponseDTO> listarTransacoesPorCliente(@PathVariable @Valid @Positive Integer id) {
         return servicoTransacao.listarTransacoesPorCliente(id);
+    }
+
+    @GetMapping("/cliente/{id}/filtro")
+    @ResponseStatus(HttpStatus.OK)
+    public List<TransacaoResponseDTO> listarTransacoesClientePorData(
+            @PathVariable @Valid @Positive Integer id,
+            @RequestParam String dataInicial,
+            @RequestParam(required = false) String dataFinal) {
+        return servicoTransacao.listarTransacoesClientePorData(id, dataInicial, dataFinal);
     }
 
     @GetMapping("/saldoconta")

@@ -7,11 +7,16 @@ import br.com.gestaodecontacompartilhada.database.repositorio.IRepositorioTransa
 import br.com.gestaodecontacompartilhada.dto.cliente.ClienteSaldoResponseDTO;
 import br.com.gestaodecontacompartilhada.dto.transacao.TransacaoRequestDTO;
 import br.com.gestaodecontacompartilhada.dto.transacao.TransacaoResponseDTO;
+import br.com.gestaodecontacompartilhada.handler.excecoes.ExcecaoFormatacaoDataInvalida;
 import br.com.gestaodecontacompartilhada.handler.excecoes.ExcecaoRegistroNaoEncontrado;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -22,13 +27,13 @@ public class ServicoTransacao {
     private final IRepositorioCliente repositorioCliente;
     private final ServicoCliente servicoCliente;
 
+    //BUSCA
     public List<TransacaoResponseDTO> listarTodasTransacoes() {
         List<TransacaoModelo> transacoes = repositorioTransacao.findAll();
         List<TransacaoResponseDTO> transacoesDTO = new ArrayList<>();
         for (TransacaoModelo transacaoModelo : transacoes) {
             transacoesDTO.add(TransacaoResponseDTO.modelParaDTO(transacaoModelo));
         }
-
         return transacoesDTO;
     }
 
@@ -39,28 +44,7 @@ public class ServicoTransacao {
         for (TransacaoModelo transacaoModelo : transacoes) {
             transacoesDTO.add(TransacaoResponseDTO.modelParaDTO(transacaoModelo));
         }
-
         return transacoesDTO;
-    }
-
-    public TransacaoResponseDTO novaTransacao(TransacaoRequestDTO transacaoRequestDTO) {
-        TransacaoModelo transacao = repositorioTransacao.save(TransacaoModelo.builder()
-                .cliente(servicoCliente.buscarClientePorId(transacaoRequestDTO.idCliente()))
-                .valor(transacaoRequestDTO.valor())
-                .descricao(transacaoRequestDTO.descricao())
-                .build()
-        );
-        return TransacaoResponseDTO.modelParaDTO(transacao);
-    }
-
-    public TransacaoResponseDTO alterarTransacao(Integer id, TransacaoRequestDTO transacaoRequestDTO) {
-        TransacaoModelo transacao = repositorioTransacao.findById(id).orElseThrow(() -> new ExcecaoRegistroNaoEncontrado("Transação não encontrada"));
-
-        transacao.setValor(transacaoRequestDTO.valor() == null ? transacao.getValor() : transacaoRequestDTO.valor());
-        transacao.setDescricao(transacaoRequestDTO.descricao() == null ? transacao.getDescricao() : transacaoRequestDTO.descricao());
-
-        repositorioTransacao.save(transacao);
-        return TransacaoResponseDTO.modelParaDTO(transacao);
     }
 
     public ClienteSaldoResponseDTO pegarSaldoCliente(Integer id) {
@@ -75,6 +59,50 @@ public class ServicoTransacao {
         return repositorioTransacao.pegarSaldoConta();
     }
 
+    public List<TransacaoResponseDTO> listarTransacoesClientePorData(Integer id, String dataInicial, String dataFinal) {
+        if(!repositorioCliente.existsById(id)) throw new ExcecaoRegistroNaoEncontrado();
+
+        try {
+            DateTimeFormatter formatado = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+            LocalDateTime conversaoDataInicial = LocalDate.parse(dataInicial, formatado).atStartOfDay();
+            LocalDateTime conversaoDataFinal;
+            if(dataFinal == null) {
+                conversaoDataFinal = LocalDate.parse(dataInicial, formatado).atStartOfDay().plusDays(1);
+            }else {
+                conversaoDataFinal = LocalDate.parse(dataFinal, formatado).atStartOfDay();
+            }
+
+            return TransacaoResponseDTO.modelParaDTO(
+                    repositorioTransacao.listarTransacoesClientePorData(id, conversaoDataInicial, conversaoDataFinal)
+            );
+        }catch (DateTimeParseException e) {
+            throw new ExcecaoFormatacaoDataInvalida();
+        }
+    }
+
+    //CRIAR
+    public TransacaoResponseDTO novaTransacao(TransacaoRequestDTO transacaoRequestDTO) {
+        TransacaoModelo transacao = repositorioTransacao.save(TransacaoModelo.builder()
+                .cliente(servicoCliente.buscarClientePorId(transacaoRequestDTO.idCliente()))
+                .valor(transacaoRequestDTO.valor())
+                .descricao(transacaoRequestDTO.descricao())
+                .build()
+        );
+        return TransacaoResponseDTO.modelParaDTO(transacao);
+    }
+
+    //ALTERAR
+    public TransacaoResponseDTO alterarTransacao(Integer id, TransacaoRequestDTO transacaoRequestDTO) {
+        TransacaoModelo transacao = repositorioTransacao.findById(id).orElseThrow(() -> new ExcecaoRegistroNaoEncontrado("Transação não encontrada"));
+
+        transacao.setValor(transacaoRequestDTO.valor() == null ? transacao.getValor() : transacaoRequestDTO.valor());
+        transacao.setDescricao(transacaoRequestDTO.descricao() == null ? transacao.getDescricao() : transacaoRequestDTO.descricao());
+
+        repositorioTransacao.save(transacao);
+        return TransacaoResponseDTO.modelParaDTO(transacao);
+    }
+
+    //DELETAR
     public void deletarTransacao(Integer id) {
         if (repositorioTransacao.existsById(id)) {
             repositorioTransacao.deleteById(id);
