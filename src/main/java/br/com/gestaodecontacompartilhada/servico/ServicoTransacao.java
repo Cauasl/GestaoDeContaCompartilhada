@@ -23,27 +23,16 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ServicoTransacao {
     private final IRepositorioTransacao repositorioTransacao;
-    private final IRepositorioCliente repositorioCliente;
     private final ServicoCliente servicoCliente;
 
     //BUSCA
     public List<TransacaoResponseDTO> listarTodasTransacoes() {
-        List<TransacaoModelo> transacoes = repositorioTransacao.findAll();
-        List<TransacaoResponseDTO> transacoesDTO = new ArrayList<>();
-        for (TransacaoModelo transacaoModelo : transacoes) {
-            transacoesDTO.add(TransacaoResponseDTO.modelParaDTO(transacaoModelo));
-        }
-        return transacoesDTO;
+        return TransacaoResponseDTO.modelParaDTO(repositorioTransacao.findAll());
     }
 
     public List<TransacaoResponseDTO> listarTransacoesPorCliente(Integer id) {
-        if(!repositorioCliente.existsById(id)) throw new ExcecaoRegistroNaoEncontrado();
-        List<TransacaoModelo> transacoes = repositorioTransacao.findByClienteId(id);
-        List<TransacaoResponseDTO> transacoesDTO = new ArrayList<>();
-        for (TransacaoModelo transacaoModelo : transacoes) {
-            transacoesDTO.add(TransacaoResponseDTO.modelParaDTO(transacaoModelo));
-        }
-        return transacoesDTO;
+        if(!servicoCliente.existeClientePorId(id)) throw new ExcecaoRegistroNaoEncontrado();
+        return TransacaoResponseDTO.modelParaDTO(repositorioTransacao.findByClienteId(id));
     }
 
     public ClienteSaldoResponseDTO pegarSaldoCliente(Integer id) {
@@ -59,7 +48,7 @@ public class ServicoTransacao {
     }
 
     public List<TransacaoResponseDTO> listarTransacoesClientePorData(Integer id, LocalDate dataInicial, LocalDate dataFinal) {
-        if(!repositorioCliente.existsById(id)) throw new ExcecaoRegistroNaoEncontrado();
+        if(!servicoCliente.existeClientePorId(id)) throw new ExcecaoRegistroNaoEncontrado();
 
         try {
             LocalDateTime conversaoDataInicial = dataInicial.atStartOfDay();

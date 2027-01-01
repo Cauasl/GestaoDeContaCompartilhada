@@ -20,4 +20,8 @@ public class ServicoCliente {
     public ClienteModelo buscarClientePorId(Integer id) {
         return repositorio.findById(id).orElseThrow(() -> new ExcecaoRegistroNaoEncontrado("Cliente não encontrado"));
     }
+
+    public boolean existeClientePorId(Integer id) {
+        return repositorio.existsById(id);
+    }
 }
